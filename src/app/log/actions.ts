@@ -1,28 +1,35 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { api } from "@/lib/api/client";
+import { api, problemMessage } from "@/lib/api/client";
 
-export type LogSleepState = { error: string | null };
+export type SaveSleepState = { error: string | null };
 
 /**
- * Server Action behind the Log sleep form. It runs on the Next.js server, which calls the C# API,
- * so validation errors from the API come back to the form as a plain message.
+ * Server Actions behind the sleep log. They run on the Next.js server and call the C# API,
+ * then send the browser back to the same day so it re-renders with fresh data.
  */
-export async function logSleep(_prev: LogSleepState, form: FormData): Promise<LogSleepState> {
-  const body = {
-    nightOf: String(form.get("nightOf") ?? ""),
-    bedtime: String(form.get("bedtime") ?? ""),
-    wakeTime: String(form.get("wakeTime") ?? ""),
-  };
+export async function saveSleep(_prev: SaveSleepState, form: FormData): Promise<SaveSleepState> {
+  const nightOf = String(form.get("nightOf") ?? "");
+  const bedtime = String(form.get("bedtime") ?? "");
+  const wakeTime = String(form.get("wakeTime") ?? "");
 
-  const { error, response } = await api.POST("/api/sleep-logs", { body });
+  // "add" creates a new night (POST); "edit" changes the one already there (PUT).
+  const { error, response } =
+    form.get("mode") === "edit"
+      ? await api.PUT("/api/sleep-logs/{nightOf}", { params: { path: { nightOf } }, body: { bedtime, wakeTime } })
+      : await api.POST("/api/sleep-logs", { body: { nightOf, bedtime, wakeTime } });
 
-  if (response.status === 201) redirect("/");
-  if (response.status === 409) return { error: "You've already logged that night." };
+  if (response.ok) redirect(`/log?date=${nightOf}`);
+  if (response.status === 409) return { error: "That night is already logged. Edit it instead." };
+  return { error: problemMessage(error) };
+}
 
-  // ASP.NET Core returns validation problems as { errors: { Field: ["message", ...] } }.
-  const problem = error as { title?: string; errors?: Record<string, string[]> } | undefined;
-  const messages = problem?.errors ? Object.values(problem.errors).flat() : [];
-  return { error: messages[0] ?? problem?.title ?? "Something went wrong. Please try again." };
+export async function deleteSleep(form: FormData): Promise<void> {
+  const nightOf = String(form.get("nightOf") ?? "");
+  const { response } = await api.DELETE("/api/sleep-logs/{nightOf}", { params: { path: { nightOf } } });
+
+  // 404 means it was already gone (say, deleted in another tab): the outcome the person wanted.
+  if (!response.ok && response.status !== 404) throw new Error(`Could not delete the night of ${nightOf}.`);
+  redirect(`/log?date=${nightOf}`);
 }

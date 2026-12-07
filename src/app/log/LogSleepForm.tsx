@@ -4,22 +4,27 @@ import { useActionState, useRef, useState } from "react";
 import { Card, Pill } from "@/components/Card";
 import { CheckIcon, MinusIcon, MoonIcon, PlusIcon, SunIcon } from "@/components/icons";
 import { formatClock, formatDuration, toMinutes, toTimeString } from "@/lib/format";
-import { logSleep, type LogSleepState } from "./actions";
+import { saveSleep, type SaveSleepState } from "./actions";
 
 const STEP = 5; // minutes per tap on − / +
 
 type Props = {
   nightOf: string;
+  mode: "add" | "edit";
+  /** Times to start from: the logged ones when editing, otherwise the targets. */
+  initialBedtime: string;
+  initialWakeTime: string;
   targetBedtime: string;
   targetWakeTime: string;
   targetHours: number;
+  onCancel?: () => void;
 };
 
-export function LogSleepForm({ nightOf, targetBedtime, targetWakeTime, targetHours }: Props) {
-  // Start from the targets: most nights are close to them, so it's a few taps, not typing.
-  const [bed, setBed] = useState(() => toMinutes(targetBedtime));
-  const [wake, setWake] = useState(() => toMinutes(targetWakeTime));
-  const [state, formAction, pending] = useActionState<LogSleepState, FormData>(logSleep, { error: null });
+export function LogSleepForm({ nightOf, mode, initialBedtime, initialWakeTime, targetBedtime, targetWakeTime, targetHours, onCancel }: Props) {
+  // New nights start from the targets: most nights are close to them, so it's a few taps, not typing.
+  const [bed, setBed] = useState(() => toMinutes(initialBedtime));
+  const [wake, setWake] = useState(() => toMinutes(initialWakeTime));
+  const [state, formAction, pending] = useActionState<SaveSleepState, FormData>(saveSleep, { error: null });
 
   // Same rule as the API: wake-up is the first time it comes round after bedtime.
   const duration = ((wake - bed + 1440) % 1440) || 1440;
@@ -28,7 +33,8 @@ export function LogSleepForm({ nightOf, targetBedtime, targetWakeTime, targetHou
   const goalMet = duration >= goal;
 
   return (
-    <form action={formAction} className="flex flex-1 flex-col gap-3">
+    <form action={formAction} className="flex flex-col gap-3">
+      <input type="hidden" name="mode" value={mode} />
       <input type="hidden" name="nightOf" value={nightOf} />
       <input type="hidden" name="bedtime" value={toTimeString(bed)} />
       <input type="hidden" name="wakeTime" value={toTimeString(wake)} />
@@ -82,13 +88,24 @@ export function LogSleepForm({ nightOf, targetBedtime, targetWakeTime, targetHou
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="mt-auto rounded-full bg-sun py-4 font-semibold text-night transition hover:bg-sun-deep disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
-      >
-        {pending ? "Saving…" : "Save sleep log"}
-      </button>
+      <div className="mt-2 flex gap-3">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex-1 rounded-full border border-line py-4 font-semibold text-moonlight transition hover:bg-dusk-raised"
+          >
+            Cancel
+          </button>
+        )}
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex-[2] rounded-full bg-sun py-4 font-semibold text-night transition hover:bg-sun-deep disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
+        >
+          {pending ? "Saving…" : mode === "edit" ? "Save changes" : "Save sleep log"}
+        </button>
+      </div>
     </form>
   );
 }
