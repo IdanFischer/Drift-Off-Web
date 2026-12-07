@@ -49,3 +49,15 @@ export const MinusIcon = (p: IconProps) => (
 export const PlusIcon = (p: IconProps) => (
   <svg {...base} {...p}><path d="M12 6v12M6 12h12" /></svg>
 );
+export const ChevronRightIcon = (p: IconProps) => (
+  <svg {...base} {...p}><path d="m9.5 6 6 6-6 6" /></svg>
+);
+export const CalendarIcon = (p: IconProps) => (
+  <svg {...base} {...p}><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>
+);
+export const PencilIcon = (p: IconProps) => (
+  <svg {...base} {...p}><path d="M5 19h3.5L18.5 9a2.1 2.1 0 0 0-3-3L5.5 16Z" /></svg>
+);
+export const TrashIcon = (p: IconProps) => (
+  <svg {...base} {...p}><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" /></svg>
+);

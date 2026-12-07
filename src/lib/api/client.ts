@@ -22,3 +22,17 @@ export async function getTodaySummary(): Promise<TodaySummary> {
   if (!data) throw new Error(`Could not load today's summary: ${JSON.stringify(error)}`);
   return data;
 }
+
+/** Every logged night between two dates (inclusive). */
+export async function getSleepLogs(from: string, to: string): Promise<SleepLog[]> {
+  const { data, error } = await api.GET("/api/sleep-logs", { params: { query: { from, to } } });
+  if (!data) throw new Error(`Could not load sleep logs: ${JSON.stringify(error)}`);
+  return data;
+}
+
+/** Turns an ASP.NET Core problem response into one message a person can read. */
+export function problemMessage(error: unknown, fallback = "Something went wrong. Please try again."): string {
+  const problem = error as { title?: string; errors?: Record<string, string[]> } | undefined;
+  const messages = problem?.errors ? Object.values(problem.errors).flat() : [];
+  return messages[0] ?? problem?.title ?? fallback;
+}

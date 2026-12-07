@@ -44,3 +44,38 @@ export function formatLongDate(isoDate: string): string {
     timeZone: "UTC",
   });
 }
+
+/** "2026-11-26" plus n days → "2026-11-27". Date-only strings are handled in UTC so no time zone can shift the day. */
+export function addDays(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The Monday on or before a date: calendar weeks run Monday to Sunday. */
+export function startOfWeek(isoDate: string): string {
+  const day = new Date(`${isoDate}T00:00:00Z`).getUTCDay(); // 0 = Sunday
+  return addDays(isoDate, -((day + 6) % 7));
+}
+
+/** "2026-11-25" → { weekday: "Wed", day: 25 }. */
+export function dayParts(isoDate: string): { weekday: string; day: number } {
+  const d = new Date(`${isoDate}T00:00:00Z`);
+  return { weekday: d.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" }), day: d.getUTCDate() };
+}
+
+/** "2026-11-25" → "Wed, Nov 25". */
+export function formatShortDate(isoDate: string): string {
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** True for a real calendar date written as YYYY-MM-DD. */
+export function isIsoDate(value: unknown): value is string {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`))
+    && new Date(`${value}T00:00:00Z`).toISOString().startsWith(value);
+}

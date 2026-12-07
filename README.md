@@ -1,13 +1,14 @@
 # Drift Web
 
-The web app for Drift, a sleep tracker that turns good sleep habits into a game. Log when you went to bed and woke up, and Drift shows how the night compared with your goals. Coming next: XP for sleeping 7+ hours and hitting your target bedtime, streaks, levels and badges.
+The web app for Drift, a sleep tracker that turns good sleep habits into a game. Log when you went to bed and woke up in a day-by-day sleep diary, and Drift shows how each night compared with your goals. Coming next: XP for sleeping 7+ hours and hitting your target bedtime, streaks, levels and badges.
 
 <p>
   <img src="docs/screenshots/home.png" alt="Home screen: 7h 42m slept, goal reached, bedtime 12 minutes early" width="260">
+  <img src="docs/screenshots/sleep-log.png" alt="Sleep log: a week strip with dots for logged nights and the selected night's details with Edit and Delete" width="260">
   <img src="docs/screenshots/log-sleep.png" alt="Log sleep screen with bedtime and wake-up steppers and a total sleep bar" width="260">
 </p>
 
-This repository is the frontend only. It needs the Drift API (the Drift-Off-api repository) running to show data.
+This repository is the frontend only. It needs the Drift API (the Drift-Off-api repository) running to show data. The sleep log uses the API's `GET`, `PUT` and `DELETE /api/sleep-logs/{nightOf}` endpoints.
 
 ## Stack
 
@@ -37,7 +38,7 @@ npm run dev                  # http://localhost:3000
 
 ```
 src/app/(tabs)/        Screens with the bottom tab bar (Home, History, Rewards, Goals).
-src/app/log/           Log sleep screen and its Server Action.
+src/app/log/           Sleep log: week strip, day view, add/edit/delete form and their Server Actions.
 src/lib/api/           Typed API client and generated OpenAPI types.
 ```
 
@@ -52,6 +53,7 @@ After changing the API, regenerate the types with the API running: `npm run gen:
 ## Roadmap
 
 - [x] **Milestone 1:** log a night end to end; Home and Log sleep screens
+- [x] **Sleep diary:** calendar day view; add, edit or delete any night
 - [ ] **Milestone 2:** accounts and the Goals screen
 - [ ] **Milestone 3:** XP, streaks, levels, badges, weekly challenge and the Rewards screen
 - [ ] **Milestone 4:** History charts (week, month, year)

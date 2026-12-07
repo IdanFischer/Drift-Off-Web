@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Card, Pill } from "@/components/Card";
 import { DurationRing } from "@/components/DurationRing";
-import { CheckIcon, MoonIcon, SunIcon } from "@/components/icons";
+import { CalendarIcon, CheckIcon, MoonIcon, SunIcon } from "@/components/icons";
 import { getTodaySummary } from "@/lib/api/client";
 import { formatClock, formatDuration, formatLongDate, formatOffset } from "@/lib/format";
 
@@ -22,9 +22,15 @@ async function Home() {
 
   return (
     <>
-      <header className="mb-1">
-        <p className="text-xs text-haze">{formatLongDate(summary.today)}</p>
-        <h1 className="text-xl font-semibold">Rise and shine, {summary.displayName}</h1>
+      <header className="mb-1 flex items-start justify-between">
+        <div>
+          <p className="text-xs text-haze">{formatLongDate(summary.today)}</p>
+          <h1 className="text-xl font-semibold">Rise and shine, {summary.displayName}</h1>
+        </div>
+        <Link href="/log" aria-label="Open sleep log"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-dusk text-moonlight hover:bg-dusk-raised">
+          <CalendarIcon className="h-5 w-5" />
+        </Link>
       </header>
 
       <Card className="py-6">
@@ -63,10 +69,10 @@ async function Home() {
       </div>
 
       {summary.lastNightLogged ? (
-        <p className="mt-auto flex items-center justify-center gap-2 rounded-full border border-line py-4 text-sm text-haze">
+        <Link href="/log" className="mt-auto flex items-center justify-center gap-2 rounded-full border border-line py-4 font-semibold transition hover:bg-dusk">
           <CheckIcon className="h-4 w-4 text-sun" />
-          Last night is logged. See you tonight.
-        </p>
+          Last night is logged · Open sleep log
+        </Link>
       ) : (
         <Link
           href="/log"
