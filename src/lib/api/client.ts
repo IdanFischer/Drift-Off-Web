@@ -1,5 +1,7 @@
 import "server-only";
+import { redirect } from "next/navigation";
 import createClient from "openapi-fetch";
+import { getSessionToken } from "@/lib/session";
 import type { components, paths } from "./schema";
 
 /**
@@ -11,22 +13,48 @@ import type { components, paths } from "./schema";
  */
 export const api = createClient<paths>({
   baseUrl: process.env.API_URL ?? "http://localhost:5080",
+  // Every call goes out as the signed-in person: their session token, from the cookie, as a Bearer header.
+  // (A custom fetch rather than openapi-fetch middleware, which stamps each request with Math.random()
+  // before the cookie is read, and Next.js won't prerender around that.)
+  fetch: async (request) => {
+    const token = await getSessionToken();
+    if (token) request.headers.set("Authorization", `Bearer ${token}`);
+    return fetch(request);
+  },
 });
 
+/**
+ * A 401 means the session expired or was logged out elsewhere. Send the person to sign in again
+ * (through /session-expired, which clears the dead cookie first; pages can't delete cookies themselves).
+ */
+export function redirectIfSignedOut(response: Response): void {
+  if (response.status === 401) redirect("/session-expired");
+}
+
+export type Account = components["schemas"]["AccountResponse"];
 export type SleepLog = components["schemas"]["SleepLogResponse"];
 export type TodaySummary = components["schemas"]["TodaySummaryResponse"];
 export type Goal = components["schemas"]["GoalResponse"];
 
 export async function getTodaySummary(): Promise<TodaySummary> {
-  const { data, error } = await api.GET("/api/summary/today");
+  const { data, error, response } = await api.GET("/api/summary/today");
+  redirectIfSignedOut(response);
   if (!data) throw new Error(`Could not load today's summary: ${JSON.stringify(error)}`);
   return data;
 }
 
 /** Every logged night between two dates (inclusive). */
 export async function getSleepLogs(from: string, to: string): Promise<SleepLog[]> {
-  const { data, error } = await api.GET("/api/sleep-logs", { params: { query: { from, to } } });
+  const { data, error, response } = await api.GET("/api/sleep-logs", { params: { query: { from, to } } });
+  redirectIfSignedOut(response);
   if (!data) throw new Error(`Could not load sleep logs: ${JSON.stringify(error)}`);
+  return data;
+}
+
+export async function getAccount(): Promise<Account> {
+  const { data, error, response } = await api.GET("/api/auth/me");
+  redirectIfSignedOut(response);
+  if (!data) throw new Error(`Could not load your account: ${JSON.stringify(error)}`);
   return data;
 }
 

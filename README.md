@@ -8,7 +8,7 @@ The web app for Drift, a sleep tracker that turns good sleep habits into a game.
   <img src="docs/screenshots/log-sleep.png" alt="Log sleep screen with bedtime and wake-up steppers and a total sleep bar" width="260">
 </p>
 
-This repository is the frontend only. It needs the Drift API (the Drift-Off-api repository) running to show data. The sleep log uses the API's `GET`, `PUT` and `DELETE /api/sleep-logs/{nightOf}` endpoints.
+This repository is the frontend only. It needs the Drift API (the Drift-Off-api repository) running to show data. The sleep log uses the API's `GET`, `PUT` and `DELETE /api/sleep-logs/{nightOf}` endpoints. Sign-up, log-in and log-out use its `/api/auth` endpoints.
 
 ## Stack
 
@@ -24,6 +24,10 @@ Browser ──► Next.js server ──REST/JSON──► Drift API (separate re
 
 The browser never talks to the API directly: pages fetch on the Next.js server and the form posts through a Server Action. That keeps the API's address private and means there's no CORS setup to get wrong.
 
+### Sign-in
+
+`/sign-up` and `/log-in` post through Server Actions to the API, which returns a session token. The token goes into an HttpOnly cookie (`drift_session`), so scripts in the page can't read it, and every API call from the Next.js server sends it as `Authorization: Bearer <token>`. `src/proxy.ts` sends anyone without the cookie to `/log-in`. If the API answers 401 (the session expired after 30 days, or was logged out elsewhere), the page goes through `/session-expired`, which clears the cookie and opens the log-in page. Log out is on the Goals tab.
+
 ## Run it locally
 
 You need [Node 20.9+](https://nodejs.org), and the Drift API running on http://localhost:5080 (see its README).
@@ -37,9 +41,12 @@ npm run dev                  # http://localhost:3000
 ## Project layout
 
 ```
+src/app/(auth)/        Sign-up and log-in pages and their Server Actions (also log-out).
 src/app/(tabs)/        Screens with the bottom tab bar (Home, History, Rewards, Goals).
 src/app/log/           Sleep log: week strip, day view, add/edit/delete form and their Server Actions.
 src/lib/api/           Typed API client and generated OpenAPI types.
+src/lib/session.ts     Reads and writes the session cookie.
+src/proxy.ts           Sends signed-out visitors to /log-in.
 ```
 
 ## Checks
@@ -54,7 +61,8 @@ After changing the API, regenerate the types with the API running: `npm run gen:
 
 - [x] **Milestone 1:** log a night end to end; Home and Log sleep screens
 - [x] **Sleep diary:** calendar day view; add, edit or delete any night
-- [ ] **Milestone 2:** accounts and the Goals screen
+- [x] **Accounts:** sign up, log in, log out
+- [ ] **Milestone 2:** the Goals screen
 - [ ] **Milestone 3:** XP, streaks, levels, badges, weekly challenge and the Rewards screen
 - [ ] **Milestone 4:** History charts (week, month, year)
 - [ ] **Milestone 5:** deploy, bedtime reminders, demo account
