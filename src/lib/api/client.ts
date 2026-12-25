@@ -58,8 +58,17 @@ export async function getAccount(): Promise<Account> {
   return data;
 }
 
+/**
+ * The API explains every error it makes on purpose. No explanation usually means it doesn't have the endpoint,
+ * because it's running older code than this app, so say that while developing.
+ */
+const NO_EXPLANATION =
+  process.env.NODE_ENV === "development"
+    ? "The API doesn't seem to have this feature. Is it running the matching branch? Restart it after switching."
+    : "Something went wrong. Please try again.";
+
 /** Turns an ASP.NET Core problem response into one message a person can read. */
-export function problemMessage(error: unknown, fallback = "Something went wrong. Please try again."): string {
+export function problemMessage(error: unknown, fallback = NO_EXPLANATION): string {
   const problem = error as { title?: string; errors?: Record<string, string[]> } | undefined;
   const messages = problem?.errors ? Object.values(problem.errors).flat() : [];
   return messages[0] ?? problem?.title ?? fallback;

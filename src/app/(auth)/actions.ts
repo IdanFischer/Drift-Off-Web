@@ -57,6 +57,46 @@ export async function logIn(_prev: AuthFormState, form: FormData): Promise<AuthF
   return { error: null, fieldErrors: fieldMessages(error), values };
 }
 
+export type ForgotPasswordState = { error: string | null; email: string; sent: boolean };
+
+/** Asks the API to email a reset link. It gives the same answer whether or not the email has an account. */
+export async function forgotPassword(_prev: ForgotPasswordState, form: FormData): Promise<ForgotPasswordState> {
+  const email = text(form, "email");
+
+  const result = await call(() => api.POST("/api/auth/forgot-password", { body: { email } }));
+  if ("unreachable" in result) return { error: result.unreachable, email, sent: false };
+  if (!result.response.ok) return { error: problemMessage(result.error), email, sent: false };
+  return { error: null, email, sent: true };
+}
+
+export type ResetPasswordState = {
+  error: string | null;
+  fieldErrors: Record<string, string>;
+  /** The link is expired, used or made up, so the only way forward is a new one. */
+  linkGone: boolean;
+};
+
+/** Sets a new password with the token from the emailed link, then asks the person to log in with it. */
+export async function resetPassword(_prev: ResetPasswordState, form: FormData): Promise<ResetPasswordState> {
+  const password = text(form, "password");
+  if (password !== text(form, "confirmPassword")) {
+    return { error: null, fieldErrors: { confirmPassword: "The passwords don't match." }, linkGone: false };
+  }
+
+  const result = await call(() => api.POST("/api/auth/reset-password", { body: { token: text(form, "token"), password } }));
+  if ("unreachable" in result) return { error: result.unreachable, fieldErrors: {}, linkGone: false };
+
+  const { error, response } = result;
+  if (response.ok) {
+    // The API just ended every session, so if this browser was signed in, its cookie is dead.
+    await clearSession();
+    redirect("/log-in?reset=1");
+  }
+  if (response.status === 410) return { error: null, fieldErrors: {}, linkGone: true };
+  const fieldErrors = fieldMessages(error);
+  return { error: fieldErrors.password ? null : problemMessage(error), fieldErrors, linkGone: false };
+}
+
 export async function logOut(): Promise<void> {
   // End the session on the API too, so the token is useless even if it leaked. If that fails, still sign out here.
   await api.POST("/api/auth/log-out").catch(() => undefined);
