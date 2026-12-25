@@ -11,8 +11,8 @@
   --color-line: #252a3d;         /* card borders, tracks */
   --color-moonlight: #f4f1ea;    /* primary text */
   --color-haze: #8a8fa3;         /* secondary text */
-  --color-sun: #f2cb66;          /* the warm yellow accent */
-  --color-sun-deep: #e0b54a;
+  --color-sun: #e8b86d;          /* the soft golden accent */
+  --color-sun-deep: #d5a257;
   --color-lavender: #8b90f0;     /* night icons */
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
