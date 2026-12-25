@@ -8,7 +8,7 @@ The web app for Drift, a sleep tracker that turns good sleep habits into a game.
   <img src="docs/screenshots/log-sleep.png" alt="Log sleep screen with bedtime and wake-up steppers and a total sleep bar" width="260">
 </p>
 
-This repository is the frontend only. It needs the Drift API (the Drift-Off-api repository) running to show data. The sleep log uses the API's `GET`, `PUT` and `DELETE /api/sleep-logs/{nightOf}` endpoints. Sign-up, log-in and log-out use its `/api/auth` endpoints.
+This repository is the frontend only. It needs the Drift API (the Drift-Off-api repository) running to show data. The sleep log uses the API's `GET`, `PUT` and `DELETE /api/sleep-logs/{nightOf}` endpoints. Sign-up, log-in, log-out and password reset use its `/api/auth` endpoints.
 
 ## Stack
 
@@ -28,6 +28,8 @@ The browser never talks to the API directly: pages fetch on the Next.js server a
 
 `/sign-up` and `/log-in` post through Server Actions to the API, which returns a session token. The token goes into an HttpOnly cookie (`drift_session`), so scripts in the page can't read it, and every API call from the Next.js server sends it as `Authorization: Bearer <token>`. `src/proxy.ts` sends anyone without the cookie to `/log-in`. If the API answers 401 (the session expired after 30 days, or was logged out elsewhere), the page goes through `/session-expired`, which clears the cookie and opens the log-in page. Log out is on the Goals tab.
 
+**Forgot password:** `/forgot-password` asks the API to email a link, and always shows the same "check your email" message, so it doesn't reveal who has an account. The link opens `/reset-password?token=…`, which sets the new password and sends you to log in. Links work once, for an hour. Locally the emails land in Mailpit at http://localhost:8025 (see the API's README).
+
 ## Run it locally
 
 You need [Node 20.9+](https://nodejs.org), and the Drift API running on http://localhost:5080 (see its README).
@@ -41,7 +43,7 @@ npm run dev                  # http://localhost:3000
 ## Project layout
 
 ```
-src/app/(auth)/        Sign-up and log-in pages and their Server Actions (also log-out).
+src/app/(auth)/        Sign-up, log-in, forgot and reset password pages and their Server Actions (also log-out).
 src/app/(tabs)/        Screens with the bottom tab bar (Home, History, Rewards, Goals).
 src/app/log/           Sleep log: week strip, day view, add/edit/delete form and their Server Actions.
 src/lib/api/           Typed API client and generated OpenAPI types.
@@ -61,7 +63,7 @@ After changing the API, regenerate the types with the API running: `npm run gen:
 
 - [x] **Milestone 1:** log a night end to end; Home and Log sleep screens
 - [x] **Sleep diary:** calendar day view; add, edit or delete any night
-- [x] **Accounts:** sign up, log in, log out
+- [x] **Accounts:** sign up, log in, log out, reset a forgotten password by email
 - [ ] **Milestone 2:** the Goals screen
 - [ ] **Milestone 3:** XP, streaks, levels, badges, weekly challenge and the Rewards screen
 - [ ] **Milestone 4:** History charts (week, month, year)

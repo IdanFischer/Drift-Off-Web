@@ -18,6 +18,11 @@ export default function LogInPage({ searchParams }: PageProps<"/log-in">) {
 }
 
 async function LogInForm({ searchParams }: { searchParams: PageProps<"/log-in">["searchParams"] }) {
-  const { expired } = await searchParams;
-  return <AuthForm mode="log-in" action={logIn} notice={expired ? "Your session ended. Please log in again." : undefined} />;
+  const { expired, reset } = await searchParams;
+  const notice = reset
+    ? "Your password is changed. Log in with the new one."
+    : expired
+      ? "Your session ended. Please log in again."
+      : undefined;
+  return <AuthForm mode="log-in" action={logIn} notice={notice} />;
 }

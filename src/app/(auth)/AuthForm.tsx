@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
+import { Field } from "@/components/Field";
 import type { AuthFormState } from "./actions";
+import { FormError, SubmitButton } from "./FormParts";
 
 type Props = {
   mode: "sign-up" | "log-in";
@@ -63,19 +65,17 @@ export function AuthForm({ mode, action, notice }: Props) {
       />
       {signUp && <input ref={timeZone} type="hidden" name="timeZone" />}
 
-      {state.error && (
-        <p role="alert" className="rounded-xl border border-red-400/30 bg-red-400/10 px-4 py-3 text-sm text-red-200">
-          {state.error}
-        </p>
+      {!signUp && (
+        <Link href="/forgot-password" className="-mt-1 self-end text-sm text-haze hover:text-moonlight hover:underline">
+          Forgot password?
+        </Link>
       )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="mt-2 rounded-full bg-sun py-4 font-semibold text-night transition hover:bg-sun-deep disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
-      >
-        {pending ? (signUp ? "Creating account…" : "Logging in…") : signUp ? "Create account" : "Log in"}
-      </button>
+      <FormError message={state.error} />
+
+      <SubmitButton pending={pending} pendingLabel={signUp ? "Creating account…" : "Logging in…"}>
+        {signUp ? "Create account" : "Log in"}
+      </SubmitButton>
 
       <p className="text-center text-sm text-haze">
         {signUp ? "Already have an account? " : "New to Drift? "}
@@ -84,31 +84,5 @@ export function AuthForm({ mode, action, notice }: Props) {
         </Link>
       </p>
     </form>
-  );
-}
-
-function Field({ label, name, error, hint, ...input }: {
-  label: string;
-  name: string;
-  error?: string;
-  hint?: string;
-} & React.ComponentProps<"input">) {
-  const id = `field-${name}`;
-  const note = error ?? hint;
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-haze">{label}</label>
-      <input
-        id={id}
-        name={name}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={note ? `${id}-note` : undefined}
-        className={`rounded-xl border bg-dusk-raised px-4 py-3 text-moonlight outline-none transition placeholder:text-haze focus:border-sun ${error ? "border-red-400/60" : "border-line"}`}
-        {...input}
-      />
-      {note && (
-        <p id={`${id}-note`} className={`text-[11px] ${error ? "text-red-200" : "text-haze"}`}>{note}</p>
-      )}
-    </div>
   );
 }
