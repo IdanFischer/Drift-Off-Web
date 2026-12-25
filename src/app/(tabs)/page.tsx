@@ -28,7 +28,7 @@ async function Home() {
           <h1 className="text-xl font-semibold">Rise and shine, {summary.displayName}</h1>
         </div>
         <Link href="/log" aria-label="Open sleep log"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-dusk text-moonlight hover:bg-dusk-raised">
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-dusk text-lavender hover:bg-dusk-raised">
           <CalendarIcon className="h-5 w-5" />
         </Link>
       </header>
@@ -58,6 +58,7 @@ async function Home() {
           time={night?.bedtime}
           note={night ? formatOffset(night.bedtimeMinutesFromTarget) : `Target ${formatClock(summary.goal.targetBedtime)}`}
           good={night?.bedtimeOnTarget}
+          goodColor="text-lavender"
         />
         <TimeCard
           icon={<SunIcon className="h-3.5 w-3.5 text-sun" />}
@@ -85,7 +86,14 @@ async function Home() {
   );
 }
 
-function TimeCard({ icon, label, time, note, good }: { icon: React.ReactNode; label: string; time?: string; note: string; good?: boolean }) {
+function TimeCard({ icon, label, time, note, good, goodColor = "text-sun" }: {
+  icon: React.ReactNode;
+  label: string;
+  time?: string;
+  note: string;
+  good?: boolean;
+  goodColor?: string;
+}) {
   return (
     <Card>
       <p className="flex items-center gap-1.5 text-xs text-haze">
@@ -93,7 +101,7 @@ function TimeCard({ icon, label, time, note, good }: { icon: React.ReactNode; la
         {label}
       </p>
       <p className="tabular mt-1 text-2xl font-bold">{time ? formatClock(time) : "–"}</p>
-      <p className={`mt-1 flex items-center gap-1 text-[11px] ${good ? "text-sun" : "text-haze"}`}>
+      <p className={`mt-1 flex items-center gap-1 text-[11px] ${good ? goodColor : "text-haze"}`}>
         {good && <CheckIcon className="h-3 w-3" />}
         {note}
       </p>

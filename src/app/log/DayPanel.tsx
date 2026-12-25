@@ -43,7 +43,7 @@ export function DayPanel({ nightOf, log, goal, canLog }: Props) {
   if (!log) {
     return (
       <Card className="flex flex-col items-center gap-3 py-10 text-center">
-        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-dusk-raised">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-lavender/15">
           <MoonIcon className="h-6 w-6 text-lavender" />
         </span>
         {canLog ? (
@@ -83,7 +83,7 @@ export function DayPanel({ nightOf, log, goal, canLog }: Props) {
 
         <dl className="mt-4 divide-y divide-line border-t border-line">
           <TimeRow icon={<MoonIcon className="h-4 w-4 text-lavender" />} label="Went to bed" time={log.bedtime}
-            note={formatOffset(log.bedtimeMinutesFromTarget)} good={log.bedtimeOnTarget} />
+            note={formatOffset(log.bedtimeMinutesFromTarget)} good={log.bedtimeOnTarget} goodColor="text-lavender" />
           <TimeRow icon={<SunIcon className="h-4 w-4 text-sun" />} label="Woke up" time={log.wakeTime}
             note={formatOffset(log.wakeMinutesFromTarget)} good={Math.abs(log.wakeMinutesFromTarget) <= goal.bedtimeWindowMinutes} />
         </dl>
@@ -121,13 +121,20 @@ export function DayPanel({ nightOf, log, goal, canLog }: Props) {
   );
 }
 
-function TimeRow({ icon, label, time, note, good }: { icon: React.ReactNode; label: string; time: string; note: string; good: boolean }) {
+function TimeRow({ icon, label, time, note, good, goodColor = "text-sun" }: {
+  icon: React.ReactNode;
+  label: string;
+  time: string;
+  note: string;
+  good: boolean;
+  goodColor?: string;
+}) {
   return (
     <div className="flex items-center justify-between py-3">
       <dt className="flex items-center gap-2 text-sm text-haze">{icon}{label}</dt>
       <dd className="text-right">
         <span className="tabular block font-semibold">{formatClock(time)}</span>
-        <span className={`flex items-center justify-end gap-1 text-[11px] ${good ? "text-sun" : "text-haze"}`}>
+        <span className={`flex items-center justify-end gap-1 text-[11px] ${good ? goodColor : "text-haze"}`}>
           {good && <CheckIcon className="h-3 w-3" />}{note}
         </span>
       </dd>

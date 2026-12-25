@@ -11,7 +11,7 @@ type Props = {
 };
 
 /**
- * Seven days, Monday to Sunday, each a link to that night. A yellow dot means the hours goal was met,
+ * Seven days, Monday to Sunday, each a link to that night. The selected night is purple. A yellow dot means the hours goal was met,
  * a grey ring means logged but short, nothing means not logged.
  */
 export function WeekStrip({ weekStart, selected, latest, logs }: Props) {
@@ -44,7 +44,7 @@ export function WeekStrip({ weekStart, selected, latest, logs }: Props) {
           );
           const label = `${weekday} ${n}${log ? (log.hoursGoalMet ? ", goal met" : ", logged") : ""}`;
           const style = `flex flex-col items-center gap-1 rounded-2xl py-2 ${
-            isSelected ? "bg-sun/15 text-sun ring-1 ring-sun/60" : future ? "text-line" : "text-haze hover:bg-dusk"
+            isSelected ? "bg-lavender/15 text-lavender ring-1 ring-lavender/60" : future ? "text-line" : "text-haze hover:bg-dusk"
           }`;
 
           return (

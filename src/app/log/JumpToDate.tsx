@@ -15,7 +15,7 @@ export function JumpToDate({ value, max }: { value: string; max: string }) {
         type="button"
         onClick={() => input.current?.showPicker?.()}
         aria-label="Jump to a date"
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-dusk text-moonlight hover:bg-dusk-raised"
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-dusk text-lavender hover:bg-dusk-raised"
       >
         <CalendarIcon className="h-4 w-4" />
       </button>

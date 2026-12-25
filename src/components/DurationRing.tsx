@@ -24,7 +24,7 @@ export function DurationRing({ minutes, goalMinutes }: { minutes: number | null;
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <MoonIcon className="mb-1 h-5 w-5 text-sun" />
+        <MoonIcon className="mb-1 h-5 w-5 text-lavender" />
         <p className="tabular text-4xl font-bold tracking-tight">{minutes === null ? "–" : formatDuration(minutes)}</p>
         <p className="mt-1 text-xs text-haze">{minutes === null ? "no sleep logged yet" : "slept last night"}</p>
       </div>
