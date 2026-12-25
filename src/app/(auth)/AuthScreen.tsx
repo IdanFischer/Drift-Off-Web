@@ -1,5 +1,5 @@
 import { Card } from "@/components/Card";
-import { MoonIcon } from "@/components/icons";
+import { Logo } from "@/components/Logo";
 
 type Props = {
   title: string;
@@ -19,10 +19,8 @@ export function AuthScreen({ title, subtitle, footer, children }: Props) {
   return (
     <main className="grid flex-1 grid-rows-[1fr_auto_1fr] px-6 py-10">
       <div className="flex flex-col items-center justify-end gap-3 pb-6 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-dusk">
-          <MoonIcon className="h-7 w-7 text-lavender" />
-        </span>
-        <p className="text-sm font-semibold tracking-wide text-sun">Drift</p>
+        <Logo className="h-14 w-auto" />
+        <p className="text-sm font-semibold tracking-wide text-sun">Drift Off</p>
         <h1 className="mt-3 text-2xl font-bold">{title}</h1>
         <p className="text-sm text-haze">{subtitle}</p>
       </div>

@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AuthScreen } from "../AuthScreen";
 import { ResetPasswordForm } from "./ResetPasswordForm";
 
-export const metadata: Metadata = { title: "Choose a new password – Drift" };
+export const metadata: Metadata = { title: "Choose a new password – Drift Off" };
 
 export default function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
   return (

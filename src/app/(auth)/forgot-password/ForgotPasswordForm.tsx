@@ -16,7 +16,7 @@ export function ForgotPasswordForm() {
       <div role="status" className="flex flex-col gap-3 text-center">
         <h2 className="text-lg font-semibold">Check your email</h2>
         <p className="text-sm text-haze">
-          If <span className="break-all text-moonlight">{state.email}</span> has a Drift account, a link to choose a new
+          If <span className="break-all text-moonlight">{state.email}</span> has a Drift Off account, a link to choose a new
           password is on its way. It works for an hour.
         </p>
         <p className="text-sm text-haze">Nothing after a few minutes? Check your spam folder.</p>

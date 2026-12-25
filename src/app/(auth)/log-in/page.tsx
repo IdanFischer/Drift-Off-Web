@@ -4,7 +4,7 @@ import { logIn } from "../actions";
 import { AuthForm } from "../AuthForm";
 import { AuthScreen } from "../AuthScreen";
 
-export const metadata: Metadata = { title: "Log in – Drift" };
+export const metadata: Metadata = { title: "Log in – Drift Off" };
 
 export default function LogInPage({ searchParams }: PageProps<"/log-in">) {
   return (

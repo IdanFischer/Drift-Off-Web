@@ -3,7 +3,7 @@ import { signUp } from "../actions";
 import { AuthForm } from "../AuthForm";
 import { AuthScreen } from "../AuthScreen";
 
-export const metadata: Metadata = { title: "Sign up – Drift" };
+export const metadata: Metadata = { title: "Sign up – Drift Off" };
 
 export default function SignUpPage() {
   return (

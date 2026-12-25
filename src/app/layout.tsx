@@ -8,7 +8,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Drift – Sleep tracker",
+  title: "Drift Off – Sleep tracker",
   description: "Log your sleep, hit your bedtime, earn rewards.",
 };
 

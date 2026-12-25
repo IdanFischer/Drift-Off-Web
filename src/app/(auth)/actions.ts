@@ -109,7 +109,7 @@ async function call<T>(request: () => Promise<T>): Promise<T | { unreachable: st
   try {
     return await request();
   } catch {
-    return { unreachable: "Can't reach Drift right now. Please try again in a moment." };
+    return { unreachable: "Can't reach Drift Off right now. Please try again in a moment." };
   }
 }
 

@@ -78,7 +78,7 @@ export function AuthForm({ mode, action, notice }: Props) {
       </SubmitButton>
 
       <p className="text-center text-sm text-haze">
-        {signUp ? "Already have an account? " : "New to Drift? "}
+        {signUp ? "Already have an account? " : "New to Drift Off? "}
         <Link href={signUp ? "/log-in" : "/sign-up"} className="font-semibold text-sun hover:underline">
           {signUp ? "Log in" : "Create an account"}
         </Link>
